@@ -1,0 +1,60 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Top Students - Student Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>Top Students</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <form method="get" class="input-group">
+            <span class="input-group-text">Minimum GPA:</span>
+            <input type="number" name="min_gpa" class="form-control" step="0.1" min="0" max="4" value="{{ min_gpa }}">
+            <button class="btn btn-outline-secondary" type="submit">Filter</button>
+        </form>
+    </div>
+</div>
+
+{% if students %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Rank</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>GPA</th>
+                    <th>Enrollment Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                    <tr>
+                        <td><strong>{{ forloop.counter }}</strong></td>
+                        <td>{{ student.name }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>
+                            <span class="badge {% if student.gpa >= 3.8 %}bg-success{% elif student.gpa >= 3.5 %}bg-info{% else %}bg-warning{% endif %}">
+                                {{ student.gpa }}
+                            </span>
+                        </td>
+                        <td>{{ student.enrollment_date }}</td>
+                        <td>
+                            <a href="{% url 'student_detail' student.id %}" class="btn btn-sm btn-info">View</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info" role="alert">
+        No students found with GPA >= {{ min_gpa }}. <a href="{% url 'top_students' %}">View all top students</a>
+    </div>
+{% endif %}
+{% endblock %}

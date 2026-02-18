@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ assignment.title }} - LMS{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <h1 class="mb-3">{{ assignment.title }}</h1>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Description</h5>
+                    <p>{{ assignment.description }}</p>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Instructions</h5>
+                    <div>{{ assignment.instructions|safe }}</div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Your Submission</h5>
+                    
+                    {% if submission %}
+                        <div class="alert alert-info mb-3">
+                            <strong>Status:</strong> {{ submission.get_status_display }}<br>
+                            <strong>Submitted:</strong> {{ submission.submission_date|date:"M d, Y H:i" }}
+                        </div>
+                        
+                        {% if submission.marks_obtained %}
+                            <div class="alert alert-success mb-3">
+                                <strong>Marks:</strong> {{ submission.marks_obtained }} / {{ assignment.total_marks }}
+                            </div>
+                        {% endif %}
+                        
+                        {% if submission.feedback %}
+                            <div class="alert alert-secondary mb-3">
+                                <strong>Feedback:</strong><br>
+                                {{ submission.feedback }}
+                            </div>
+                        {% endif %}
+                        
+                        <a href="{{ submission.submission_file.url }}" class="btn btn-outline-primary" download>
+                            <i class="bi bi-download"></i> Download Submission
+                        </a>
+                    {% else %}
+                        <p class="text-muted">You haven't submitted yet.</p>
+                        {% if not is_past_due %}
+                            <a href="{% url 'submit_assignment' assignment.pk %}" class="btn btn-primary">Submit Assignment</a>
+                        {% else %}
+                            <div class="alert alert-warning">This assignment is past due.</div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-body">
+                    <h5 class="card-title">Assignment Details</h5>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">Course</small>
+                        <p><a href="{% url 'course_detail' course.pk %}">{{ course.title }}</a></p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">Due Date</small>
+                        <p>{{ assignment.due_date|date:"M d, Y H:i" }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">Total Marks</small>
+                        <p>{{ assignment.total_marks }}</p>
+                    </div>
+                    
+                    {% if assignment.attachment %}
+                        <hr>
+                        <a href="{{ assignment.attachment.url }}" class="btn btn-outline-secondary w-100" download>
+                            <i class="bi bi-download"></i> Download Brief
+                        </a>
+                    {% endif %}
+
+                    {% if is_instructor and submissions %}
+                        <hr>
+                        <h6 class="mb-3">Submissions ({{ submissions.count }})</h6>
+                        <div class="list-group">
+                            {% for sub in submissions %}
+                                <a href="{% url 'grade_submission' sub.pk %}" class="list-group-item list-group-item-action">
+                                    <small>
+                                        <strong>{{ sub.student.get_full_name|default:sub.student.username }}</strong>
+                                        <br>
+                                        <span class="badge bg-{{ sub.get_status_display|lower }}">{{ sub.get_status_display }}</span>
+                                    </small>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

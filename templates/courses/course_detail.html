@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - LMS{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row">
+        <div class="col-lg-8">
+            {% if course.cover_image %}
+                <img src="{{ course.cover_image.url }}" class="img-fluid rounded mb-4" alt="{{ course.title }}">
+            {% else %}
+                <div class="bg-light rounded mb-4" style="height: 300px; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-book" style="font-size: 6rem; color: #ccc;"></i>
+                </div>
+            {% endif %}
+
+            <h1 class="mb-3">{{ course.title }}</h1>
+
+            <div class="mb-4">
+                <p class="lead">{{ course.description }}</p>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="bi bi-speedometer2" style="font-size: 2rem; color: var(--secondary-color);"></i>
+                            <p class="card-text mt-2">{{ course.get_level_display }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="bi bi-clock" style="font-size: 2rem; color: var(--success-color);"></i>
+                            <p class="card-text mt-2">{{ course.duration_weeks }} weeks</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="bi bi-star" style="font-size: 2rem; color: var(--warning-color);"></i>
+                            <p class="card-text mt-2">{{ course.credits }} credits</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="bi bi-people" style="font-size: 2rem; color: var(--danger-color);"></i>
+                            <p class="card-text mt-2">{{ enrollments }} students</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="mt-4 mb-3">Course Content</h3>
+            <div class="card">
+                <div class="list-group list-group-flush">
+                    {% for lesson in lessons %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ lesson.title }}</h6>
+                                <small class="text-muted">{{ lesson.description }}</small>
+                            </div>
+                            {% if is_enrolled or user == course.instructor %}
+                                <a href="{% url 'view_lesson' course.pk lesson.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <div class="list-group-item">
+                            <p class="text-muted mb-0">No lessons published yet.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <h3 class="mt-4 mb-3">Assignments</h3>
+            <a href="{% url 'assignment_list' course.pk %}" class="btn btn-primary">View Assignments</a>
+
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-body">
+                    <h5 class="card-title">{{ course.course_code }}</h5>
+                    <p class="text-muted mb-3">Taught by <strong>{{ course.instructor.get_full_name|default:course.instructor.username }}</strong></p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small">Start Date</label>
+                        <p class="mb-0">{{ course.start_date|date:"M d, Y" }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">End Date</label>
+                        <p class="mb-0">{{ course.end_date|date:"M d, Y" }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Capacity</label>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: {{ capacity_percentage }}%"></div>
+                        </div>
+                        <small class="text-muted">{{ enrollments }} / {{ course.capacity }} students</small>
+                    </div>
+
+                    {% if user.is_authenticated %}
+                        {% if is_enrolled %}
+                            <div class="alert alert-success text-center mb-3">
+                                <i class="bi bi-check-circle"></i> You're enrolled
+                            </div>
+                        {% elif user == course.instructor %}
+                            <a href="{% url 'edit_course' course.pk %}" class="btn btn-warning w-100 mb-2">Edit Course</a>
+                            <a href="{% url 'add_lesson' course.pk %}" class="btn btn-info w-100">Add Lesson</a>
+                        {% else %}
+                            <a href="{% url 'enroll_course' course.pk %}" class="btn btn-primary w-100">Enroll Now</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary w-100">Login to Enroll</a>
+                    {% endif %}
+
+                    {% if course.syllabus %}
+                        <hr>
+                        <a href="{{ course.syllabus.url }}" class="btn btn-outline-secondary w-100" download>
+                            <i class="bi bi-download"></i> Download Syllabus
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

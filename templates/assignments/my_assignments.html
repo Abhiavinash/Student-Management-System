@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}My Assignments - LMS{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h1 class="h2 mb-4"><i class="bi bi-checklist-task"></i> My Assignments</h1>
+
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab">
+                All ({{ assignments.count }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab">
+                Pending ({{ pending.count }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="submitted-tab" data-bs-toggle="tab" data-bs-target="#submitted" type="button" role="tab">
+                Submitted ({{ submissions.count }})
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="all" role="tabpanel">
+            <div class="row g-4">
+                {% for assignment in assignments %}
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ assignment.title }}</h5>
+                                <p class="card-text small text-muted">{{ assignment.course.title }}</p>
+                                <p class="card-text">{{ assignment.description|truncatewords:15 }}</p>
+                                <small class="text-muted d-block mb-3">
+                                    <i class="bi bi-calendar"></i> Due: {{ assignment.due_date|date:"M d" }}
+                                </small>
+                                <a href="{% url 'assignment_detail' assignment.pk %}" class="btn btn-outline-primary">View</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pending" role="tabpanel">
+            <div class="row g-4">
+                {% for assignment in pending %}
+                    <div class="col-md-6">
+                        <div class="card border-danger">
+                            <div class="card-body">
+                                <h5 class="card-title text-danger">{{ assignment.title }}</h5>
+                                <p class="card-text small text-muted">{{ assignment.course.title }}</p>
+                                <small class="text-danger d-block mb-3">
+                                    <i class="bi bi-exclamation-circle"></i> Due: {{ assignment.due_date|date:"M d" }}
+                                </small>
+                                <a href="{% url 'assign_detail' assignment.pk %}" class="btn btn-outline-danger">Submit Now</a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-success text-center">
+                            <i class="bi bi-check-circle"></i> All caught up! No pending assignments.
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="submitted" role="tabpanel">
+            <div class="row g-4">
+                {% for submission in submissions %}
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ submission.assignment.title }}</h5>
+                                <p class="card-text small text-muted">{{ submission.assignment.course.title }}</p>
+                                <div class="mb-3">
+                                    <span class="badge bg-info">{{ submission.get_status_display }}</span>
+                                    {% if submission.marks_obtained %}
+                                        <span class="badge bg-success">{{ submission.marks_obtained }}/{{ submission.assignment.total_marks }}</span>
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted d-block mb-3">
+                                    Submitted: {{ submission.submission_date|date:"M d, Y" }}
+                                </small>
+                                <a href="{% url 'assignment_detail' submission.assignment.pk %}" class="btn btn-outline-primary">View</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

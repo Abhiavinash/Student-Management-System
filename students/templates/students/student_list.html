@@ -1,0 +1,73 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Students List - Student Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2>Students</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{% url 'student_create' %}" class="btn btn-primary">+ Add New Student</a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <form method="get" class="input-group">
+            <input type="text" name="q" class="form-control" placeholder="Search by name or email..." value="{{ query }}">
+            <button class="btn btn-outline-secondary" type="submit">Search</button>
+            {% if query %}
+                <a href="{% url 'student_list' %}" class="btn btn-outline-secondary">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+{% if students %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>GPA</th>
+                    <th>Enrollment Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                    <tr>
+                        <td>{{ student.id }}</td>
+                        <td><strong>{{ student.name }}</strong></td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.phone }}</td>
+                        <td>
+                            <span class="badge {% if student.gpa >= 3.5 %}bg-success{% elif student.gpa >= 3.0 %}bg-info{% else %}bg-warning{% endif %}">
+                                {{ student.gpa }}
+                            </span>
+                        </td>
+                        <td>{{ student.enrollment_date }}</td>
+                        <td>
+                            <a href="{% url 'student_detail' student.id %}" class="btn btn-sm btn-info btn-custom">View</a>
+                            <a href="{% url 'student_update' student.id %}" class="btn btn-sm btn-warning btn-custom">Edit</a>
+                            <a href="{% url 'student_delete' student.id %}" class="btn btn-sm btn-danger btn-custom">Delete</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info" role="alert">
+        {% if query %}
+            No students found matching "{{ query }}". <a href="{% url 'student_list' %}">View all students</a>
+        {% else %}
+            No students found. <a href="{% url 'student_create' %}">Add the first student</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'students/base.html' %}
+
+{% block title %}{{ student.name }} - Student Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>{{ student.name }}</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'student_update' student.id %}" class="btn btn-warning">Edit</a>
+        <a href="{% url 'student_delete' student.id %}" class="btn btn-danger">Delete</a>
+        <a href="{% url 'student_list' %}" class="btn btn-secondary">Back</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0">Student Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold">Student ID:</label>
+                        <p>{{ student.id }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold">Name:</label>
+                        <p>{{ student.name }}</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold">Email:</label>
+                        <p><a href="mailto:{{ student.email }}">{{ student.email }}</a></p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold">Phone:</label>
+                        <p>{{ student.phone }}</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold">GPA:</label>
+                        <p>
+                            <span class="badge {% if student.gpa >= 3.5 %}bg-success{% elif student.gpa >= 3.0 %}bg-info{% else %}bg-warning{% endif %}">
+                                {{ student.gpa }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold">Enrollment Date:</label>
+                        <p>{{ student.enrollment_date }}</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold">Created:</label>
+                        <p>{{ student.created_at|date:"Y-m-d H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold">Last Updated:</label>
+                        <p>{{ student.updated_at|date:"Y-m-d H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
